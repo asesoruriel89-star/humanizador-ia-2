@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humanizador de Textos AI - Estilo Tesis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; }
+        .textarea-custom { background-color: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+        .textarea-custom:focus { outline: none; border-color: #3b82f6; ring: 2px; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+    <header class="bg-slate-900 border-b border-slate-800 p-4 shadow-lg text-center">
+        <h1 class="text-3xl font-bold text-blue-400"><i class="fa-solid fa-graduation-cap mr-2"></i>Humanizador Anti-Detectores</h1>
+        <p class="text-slate-400 mt-1">Convierte textos robóticos en estilo Tesis/Académico de Ciencias Sociales</p>
+    </header>
+    <main class="flex-grow p-6 flex flex-col md:flex-row gap-6 max-w-7xl mx-auto w-full">
+        <div class="flex-1 flex flex-col h-[70vh]">
+            <div class="flex justify-between items-center mb-2">
+                <label class="text-lg font-semibold text-slate-300">Texto Original (IA)</label>
+                <button onclick="limpiar()" class="text-sm text-red-400 hover:text-red-300 transition">
+                    <i class="fa-solid fa-trash mr-1"></i>Limpiar
+                </button>
+            </div>
+            <textarea id="texto-original" class="textarea-custom w-full h-full p-4 rounded-lg resize-none shadow-inner" placeholder="Pega tu texto aquí..."></textarea>
+        </div>
+        <div class="flex flex-col justify-center items-center py-4 md:py-0">
+            <button id="btn-humanizar" onclick="humanizar()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-6 rounded-full shadow-lg transform transition hover:scale-105 flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span id="btn-text">Humanizar</span>
+            </button>
+        </div>
+        <div class="flex-1 flex flex-col h-[70vh]">
+            <div class="flex justify-between items-center mb-2">
+                <label class="text-lg font-semibold text-green-400">Texto Humanizado (Bypass IA)</label>
+                <button onclick="copiar()" class="text-sm text-blue-400 hover:text-blue-300 transition">
+                    <i class="fa-solid fa-copy mr-1"></i>Copiar
+                </button>
+            </div>
+            <textarea id="texto-humanizado" class="textarea-custom w-full h-full p-4 rounded-lg resize-none shadow-inner" readonly placeholder="Aquí aparecerá el resultado en formato de tesis..."></textarea>
+        </div>
+    </main>
+    <script>
+        async function humanizar() {
+            const textoOriginal = document.getElementById('texto-original').value;
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.querySelector('#btn-humanizar i');
+            const textareaResultado = document.getElementById('texto-humanizado');
+
+            if (!textoOriginal.trim()) { alert("Por favor, pega un texto primero."); return; }
+
+            btnText.innerText = "Procesando...";
+            btnIcon.className = "fa-solid fa-circle-notch fa-spin";
+            document.getElementById('btn-humanizar').disabled = true;
+            document.getElementById('btn-humanizar').classList.add('opacity-50');
+            textareaResultado.value = "Conectando con la IA... Redactando en formato académico/tesis...";
+
+            try {
+                const response = await fetch('/api/humanizar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ texto: textoOriginal })
+                });
+                const data = await response.json();
+                textareaResultado.value = data.resultado;
+            } catch (error) {
+                textareaResultado.value = "Ocurrió un error en la conexión.";
+            } finally {
+                btnText.innerText = "Humanizar";
+                btnIcon.className = "fa-solid fa-wand-magic-sparkles";
+                document.getElementById('btn-humanizar').disabled = false;
+                document.getElementById('btn-humanizar').classList.remove('opacity-50');
+            }
+        }
+        function limpiar() { document.getElementById('texto-original').value = ''; document.getElementById('texto-humanizado').value = ''; }
+        function copiar() {
+            const texto = document.getElementById('texto-humanizado');
+            texto.select(); document.execCommand('copy');
+            alert("¡Texto académico copiado al portapapeles!");
+        }
+    </script>
+</body>
+</html>
